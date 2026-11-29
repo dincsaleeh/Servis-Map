@@ -1,7 +1,7 @@
-# bplan — Ekip Kurulumu
+# ServisMap — Ekip Kurulumu
 
 Mobil (Android/iOS) servis sürüş oyunu. Unity 6 / URP.
-Harita ve level tasarımı: `Assets/BPlan/` (ayrıntılar: [Assets/BPlan/README.md](Assets/BPlan/README.md)).
+Harita ve level tasarımı: `Assets/ServisMap/` (ayrıntılar: [Assets/ServisMap/README.md](Assets/ServisMap/README.md)).
 
 ## Gerekenler
 
@@ -20,25 +20,25 @@ Harita ve level tasarımı: `Assets/BPlan/` (ayrıntılar: [Assets/BPlan/README.
    ```
 2. Unity Hub → **Add → Add project from disk** → klonlanan klasör → sürüm **6000.6.10f1**.
 3. İlk açılış 5–15 dk sürebilir (dokular ve shader'lar içe aktarılır). Bu normal.
-4. `Assets/BPlan/Scenes/City.unity` sahnesini açın. Harita ve 100 level hazır gelir; tekrar üretmek gerekmez.
+4. `Assets/ServisMap/Scenes/City.unity` sahnesini açın. Harita ve 100 level hazır gelir; tekrar üretmek gerekmez.
 5. Mobil test için: **File → Build Profiles → Android → Switch Platform**.
    İlk geçişte dokular mobil formata (ASTC) dönüştürülür, birkaç dakika sürer.
 
 > Proje klasörünü **OneDrive / Dropbox / Masaüstü (OneDrive'a bağlıysa)** içine koymayın. Senkronizasyon `Library`
-> klasörünü kilitler ve Git ile çakışır. Örn. `C:\Projeler\bplan` kullanın.
+> klasörünü kilitler ve Git ile çakışır. Örn. `C:\Projeler\ServisMap` kullanın.
 
 ## Kim neye dokunur
 
 | Alan | Klasör / sahne |
 |---|---|
-| Harita & level tasarımı | `Assets/BPlan/` (üretici araçlar: menü **BPlan/**) |
+| Harita & level tasarımı | `Assets/ServisMap/` (üretici araçlar: menü **ServisMap/**) |
 | Araç kontrolü, direksiyon, kamera, giriş, HUD | Kendi klasörünüz, örn. `Assets/Game/` ve kendi sahneniz |
 
-- `City.unity` ve `Assets/BPlan/Generated/` **üretilmiş** dosyalardır; elle düzenlemeyin (Build City üzerine yazar).
+- `City.unity` ve `Assets/ServisMap/Generated/` **üretilmiş** dosyalardır; elle düzenlemeyin (Build City üzerine yazar).
 - Oyun sahnenizden haritayı yüklemek için: `SceneManager.LoadScene("City", LoadSceneMode.Additive);`
   (City'yi **File → Build Profiles → Scene List**'e ekleyin.)
-- Level bağlantısı: sahneye `LevelLoader` ekleyin, `catalog = Assets/BPlan/Levels/LevelCatalog.asset`.
-  Duraklar/varış/engel olayları için `Assets/BPlan/README.md` → "Bileşenler".
+- Level bağlantısı: sahneye `LevelLoader` ekleyin, `catalog = Assets/ServisMap/Levels/LevelCatalog.asset`.
+  Duraklar/varış/engel olayları için `Assets/ServisMap/README.md` → "Bileşenler".
 - Araç collider'ı **"Player"** tag'li olmalı (StopPoint/ObstacleMarker bunu arar; `vehicleTag` ile değiştirilebilir).
 
 ## Git ile çalışma
