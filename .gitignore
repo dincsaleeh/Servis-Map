@@ -1,0 +1,58 @@
+# Unity tarafından üretilen klasörler (her makinede yeniden oluşur, ASLA commit edilmez)
+/[Ll]ibrary/
+/[Tt]emp/
+/[Oo]bj/
+/[Bb]uild/
+/[Bb]uilds/
+/[Ll]ogs/
+/[Uu]ser[Ss]ettings/
+/[Mm]emoryCaptures/
+/[Rr]ecordings/
+
+# Asset Store araçları
+/[Aa]ssets/AssetStoreTools*
+
+# IDE / Visual Studio / Rider
+.vs/
+.vscode/
+.idea/
+.gradle/
+ExportedObj/
+.consulo/
+*.csproj
+*.unityproj
+*.sln
+*.slnx
+
+# Proje klasörüne yanlışlıkla klonlanmış repo kopyası
+/Servis Map/
+*.suo
+*.tmp
+*.user
+*.userprefs
+*.pidb
+*.booproj
+*.svd
+*.pdb
+*.mdb
+*.opendb
+*.VC.db
+
+# Unity'nin geçici / crash dosyaları
+*.pidb.meta
+*.pdb.meta
+*.mdb.meta
+sysinfo.txt
+crashlytics-build.properties
+mono_crash.*
+
+# Build çıktıları
+*.apk
+*.aab
+*.unitypackage
+*.app
+
+# İşletim sistemi
+.DS_Store
+Thumbs.db
+desktop.ini

@@ -1,0 +1,121 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 689c304788edaad4da3bdbed62632bef, type: 3}
+  m_Name: Level_031
+  m_EditorClassIdentifier: Assembly-CSharp::BPlan.Levels.LevelData
+  levelNumber: 31
+  displayName: "Level 31 \u2014 Okul Servisi (D\xF6n\xFC\u015F)"
+  description: "Okul 4 \xF6n\xFCnden 12 \xF6\u011Frenci al, 5 durakta evlerine b\u0131rak ve Otob\xFCs Garaj\u0131'a d\xF6n. S\xFCre: 5:10. Engel: 6. Trafik: Medium, hava: Clear, saat: Noon."
+  mode: 0
+  direction: 1
+  eventKind: 0
+  start:
+    label: Okul 4
+    position: {x: 538.75, y: -0.00000004521913, z: 81.25}
+    yaw: -90
+  stops:
+  - label: "Durak 337 (Kuzeydo\u011Fu Apartmanlar\u0131)"
+    position: {x: 352.39545, y: -0.00000004521913, z: 161.25}
+    yaw: -90
+    passengers: 1
+    radius: 4.5
+    dwellSeconds: 4
+  - label: "Durak 369 (Kuzeydo\u011Fu Evleri)"
+    position: {x: 443.6752, y: -0.00000004521913, z: 41.25}
+    yaw: -90
+    passengers: 3
+    radius: 4.5
+    dwellSeconds: 6
+  - label: "Durak 324 (G\xFCneydo\u011Fu Evleri)"
+    position: {x: 364.8093, y: -0.00000004521913, z: -118.75}
+    yaw: 90
+    passengers: 2
+    radius: 4.5
+    dwellSeconds: 5
+  - label: "Durak 352 (G\xFCneydo\u011Fu Evleri)"
+    position: {x: 401.25, y: -0.00000004521913, z: -272.38666}
+    yaw: -0
+    passengers: 3
+    radius: 4.5
+    dwellSeconds: 6
+  - label: "Durak 282 (G\xFCneydo\u011Fu Evleri)"
+    position: {x: 318.75, y: -0.00000004521913, z: -439.72003}
+    yaw: -180
+    passengers: 3
+    radius: 4.5
+    dwellSeconds: 6
+  destination:
+    label: "Otob\xFCs Garaj\u0131"
+    position: {x: 398.75, y: -0.00000004521913, z: -538.75}
+    yaw: -180
+  timeLimitSeconds: 310
+  idealDriveSeconds: 178.15619
+  timeSlackFactor: 1.5621212
+  routeLengthMeters: 1330.4409
+  routePath:
+  - {x: 538.75, y: -0.00000004521913, z: 80}
+  - {x: 480, y: -0.00000004521913, z: 80}
+  - {x: 400, y: -0.00000004521913, z: 80}
+  - {x: 400, y: -0.00000004521913, z: 160}
+  - {x: 352.39545, y: -0.00000004521913, z: 160}
+  - {x: 400, y: -0.00000004521913, z: 160}
+  - {x: 400, y: -0.00000004521913, z: 80}
+  - {x: 400, y: -0.00000004521913, z: 41.25}
+  - {x: 443.6752, y: -0.00000004521913, z: 41.25}
+  - {x: 400, y: -0.00000004521913, z: 41.25}
+  - {x: 400, y: -0.00000004521913, z: 0}
+  - {x: 400, y: -0.00000004521913, z: -38.75}
+  - {x: 400, y: -0.00000004521913, z: -80}
+  - {x: 400, y: -0.00000004521913, z: -118.75}
+  - {x: 364.8093, y: -0.00000004521913, z: -118.75}
+  - {x: 400, y: -0.00000004521913, z: -118.75}
+  - {x: 400, y: -0.00000004521913, z: -160}
+  - {x: 400, y: -0.00000004521913, z: -240}
+  - {x: 400, y: -0.00000004521913, z: -272.38666}
+  - {x: 400, y: -0.00000004521913, z: -320}
+  - {x: 320, y: -0.00000004521913, z: -320}
+  - {x: 320, y: -0.00000004521913, z: -358.75}
+  - {x: 320, y: -0.00000004521913, z: -400}
+  - {x: 320, y: -0.00000004521913, z: -439.72003}
+  - {x: 320, y: -0.00000004521913, z: -480}
+  - {x: 361.25, y: -0.00000004521913, z: -480}
+  - {x: 400, y: -0.00000004521913, z: -480}
+  - {x: 400, y: -0.00000004521913, z: -538.75}
+  obstacles:
+  - type: 4
+    position: {x: 438.25555, y: -0.00000004521913, z: 81.25}
+    yaw: -90
+    size: {x: 2.6, y: 14}
+  - type: 5
+    position: {x: 400, y: -0.00000004521913, z: 106.32094}
+    yaw: 0
+    size: {x: 5, y: 12}
+  - type: 5
+    position: {x: 400, y: -0.00000004521913, z: 132.69211}
+    yaw: 180
+    size: {x: 5, y: 12}
+  - type: 1
+    position: {x: 400, y: -0.00000004521913, z: -191.02985}
+    yaw: 180
+    size: {x: 5, y: 0.9}
+  - type: 5
+    position: {x: 362.13867, y: -0.00000004521913, z: -320}
+    yaw: -90
+    size: {x: 5, y: 12}
+  - type: 2
+    position: {x: 398.75, y: -0.00000004521913, z: -502.97974}
+    yaw: 180
+    size: {x: 2.6, y: 1}
+  traffic: 1
+  weather: 0
+  timeOfDay: 1
+  difficulty01: 0.3030303

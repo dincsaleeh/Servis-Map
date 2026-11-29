@@ -1,0 +1,37 @@
+# Unity metin (YAML) dosyaları: satır sonlarını değiştirme, birleştirmede UnityYAMLMerge kullanılabilir
+*.cs        text diff=csharp
+*.md        text
+*.json      text
+*.asmdef    text
+*.shader    text
+*.hlsl      text
+*.uss       text
+*.uxml      text
+*.unity     -text merge=unityyamlmerge diff
+*.prefab    -text merge=unityyamlmerge diff
+*.asset     -text merge=unityyamlmerge diff
+*.mat       -text merge=unityyamlmerge diff
+*.meta      -text merge=unityyamlmerge diff
+*.controller -text merge=unityyamlmerge diff
+*.anim      -text merge=unityyamlmerge diff
+*.terrainlayer -text merge=unityyamlmerge diff
+*.shadergraph -text
+*.shadersubgraph -text
+*.lighting  -text merge=unityyamlmerge diff
+*.inputactions -text
+
+# İkili dosyalar
+*.png   binary
+*.jpg   binary
+*.jpeg  binary
+*.tga   binary
+*.psd   binary
+*.exr   binary
+*.fbx   binary
+*.FBX   binary
+*.dae   binary
+*.obj   binary
+*.wav   binary
+*.mp3   binary
+*.ogg   binary
+*.pdf   binary
