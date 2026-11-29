@@ -14,7 +14,8 @@ namespace ServisMap.EditorTools
     /// Sabit seed → her çalıştırmada aynı leveller.
     ///
     /// Zorluk eğrisi (t = (L-1)/99):
-    ///  * Durak sayısı 2 → 12, duraklar arası hedef mesafe ~110 m → ~520 m
+    ///  * Durak sayısı 2 → 12, hedef yer garajdan ~300 m → ~1100 m; duraklar güzergâh boyunca yayılır,
+    ///    rota yönlüdür (her durağa sağ şeritten yanaşılır)
     ///  * Süre payı (slack) 1.75x → 1.13x  (süre = ideal sürüş * slack + durak bekleme süreleri)
     ///  * Engel sayısı 1 → 20; türler: çukur 1, tümsek 4, barikat 8, kasis 12, yol çalışması 18, kaygan zemin 30
     ///  * Trafik düşük → yoğun; 25'ten sonra yağmur; ileriki levellerde gece
@@ -105,48 +106,32 @@ namespace ServisMap.EditorTools
                 d.direction = ((L - 1) / 2) % 2 == 0 ? TripDirection.Outbound : TripDirection.Return;
             }
 
-            // --- hedef yer
-            var depot = map.PlacesOf(PlaceKind.BusDepot).First();
-            CityPlaceInfo venue;
-            switch (d.mode)
-            {
-                case LevelMode.SchoolService:
-                {
-                    var schools = map.PlacesOf(PlaceKind.School).ToList();
-                    venue = schools[(L / 2 + rng.Next(2)) % schools.Count];
-                    break;
-                }
-                case LevelMode.StaffService:
-                {
-                    var works = map.places.Where(p => p.kind == PlaceKind.Factory || p.kind == PlaceKind.Plaza || p.kind == PlaceKind.Hospital || p.kind == PlaceKind.Mall).ToList();
-                    venue = works[(L / 2 + rng.Next(works.Count)) % works.Count];
-                    break;
-                }
-                default:
-                    venue = map.PlacesOf(VenueKind(d.eventKind)).First();
-                    break;
-            }
-
             // --- ortam
             d.weather = WeatherFor(L, rng);
             d.timeOfDay = TimeFor(d, L, rng);
             d.traffic = TrafficFor(d, L);
 
             // --- duraklar
+            var depot = map.PlacesOf(PlaceKind.BusDepot).First();
             int stopCount = Mathf.Clamp(2 + Mathf.RoundToInt(10f * t), 2, 12);
             bool outbound = d.direction == TripDirection.Outbound;
-            var startPlace = outbound ? depot : venue;
-            var endPlace = outbound ? venue : depot;
-            float spacing = Mathf.Lerp(120f, 300f, Mathf.Pow(t, 0.9f));
-            var homes = map.PlacesOf(PlaceKind.HomeStop).ToList();
+            // garaj ↔ hedef yer arası kuş uçuşu hedef mesafe: ilk levellerde yakın, sonra şehrin öbür ucu
+            float targetDist = Mathf.Lerp(300f, 1100f, Mathf.Pow(t, 0.8f));
+            float spread = 1f;
+            // kavşağın içinde/ağzında durulmaz
+            var homes = map.PlacesOf(PlaceKind.HomeStop).Where(h => map.nodes.All(n => Flat(n.position, h.curbPoint) >= 12f)).ToList();
             int maxPerStop = d.mode == LevelMode.SchoolService ? 2 + Mathf.RoundToInt(3 * t)
                            : d.mode == LevelMode.StaffService ? 3 + Mathf.RoundToInt(4 * t) : 4 + Mathf.RoundToInt(5 * t);
+            int venueSeed = rng.Next();
 
-            // Süre sınırı MaxLevelSeconds'ı aşarsa duraklar daha yakın seçilerek tekrar denenir
+            // Süre sınırı MaxLevelSeconds'ı aşarsa daha yakın hedef / daha dar güzergâhla tekrar denenir
             for (int attempt = 0; attempt < 12; attempt++)
             {
             d.stops.Clear(); d.routePath.Clear();
-            var chosen = ChooseStops(homes, startPlace.curbPoint, endPlace.curbPoint, stopCount, spacing, rng);
+            var venue = ChooseVenue(d, map, depot, targetDist, new Random(venueSeed));
+            var startPlace = outbound ? depot : venue;
+            var endPlace = outbound ? venue : depot;
+            var chosen = ChooseStops(homes, startPlace.curbPoint, endPlace.curbPoint, stopCount, spread, rng);
             int capacity = 45, total = 0;
             for (int i = 0; i < chosen.Count; i++)
             {
@@ -165,13 +150,14 @@ namespace ServisMap.EditorTools
             d.destination = new RoutePoint { label = endPlace.name, position = endPlace.curbPoint, yaw = endPlace.curbYaw };
 
             // --- rota ve süre
-            var pts = new List<Vector3> { d.start.position };
-            pts.AddRange(d.stops.Select(s => s.position));
-            pts.Add(d.destination.position);
+            // her bacak yönlü: garajdan/kapıdan baktığı yöne çıkar, durağa sağ şeritten (direk tarafından) yanaşır
+            var pts = new List<(Vector3 p, float yaw)> { (d.start.position, d.start.yaw) };
+            pts.AddRange(d.stops.Select(s => (s.position, s.yaw)));
+            pts.Add((d.destination.position, d.destination.yaw));
             float len = 0, drive = 0;
             for (int i = 1; i < pts.Count; i++)
             {
-                var seg = map.FindPath(pts[i - 1], pts[i], out float l, out float sec, out _);
+                var seg = map.FindPath(pts[i - 1].p, pts[i - 1].yaw, pts[i].p, pts[i].yaw, out float l, out float sec, out _);
                 if (d.routePath.Count > 0 && seg.Count > 0) seg.RemoveAt(0);
                 d.routePath.AddRange(seg);
                 len += l; drive += sec;
@@ -187,7 +173,7 @@ namespace ServisMap.EditorTools
             float dwell = d.stops.Sum(s => s.dwellSeconds);
             d.timeLimitSeconds = Mathf.Ceil((drive * d.timeSlackFactor + dwell) / 5f) * 5f;
             if (d.timeLimitSeconds <= MaxLevelSeconds) break;
-            spacing *= 0.85f;
+            targetDist *= 0.88f; spread *= 0.8f;
             }
             d.timeLimitSeconds = Mathf.Min(d.timeLimitSeconds, MaxLevelSeconds);
 
@@ -200,29 +186,84 @@ namespace ServisMap.EditorTools
             d.description = Describe(d);
         }
 
-        static List<CityPlaceInfo> ChooseStops(List<CityPlaceInfo> homes, Vector3 start, Vector3 end, int count, float spacing, Random rng)
+        /// <summary>
+        /// Hedef yer: okul servisi → bir okul, personel servisi → fabrika/plaza/hastane/AVM (personelin iş yeri),
+        /// organizasyon → etkinlik mekânı. Garaja uzaklığı zorluğa uygun olan seçilir.
+        /// </summary>
+        static CityPlaceInfo ChooseVenue(LevelData d, CityMapData map, CityPlaceInfo depot, float targetDist, Random rng)
+        {
+            List<CityPlaceInfo> cands;
+            switch (d.mode)
+            {
+                case LevelMode.SchoolService: cands = map.PlacesOf(PlaceKind.School).ToList(); break;
+                case LevelMode.StaffService:
+                    cands = map.places.Where(p => p.kind == PlaceKind.Factory || p.kind == PlaceKind.Plaza || p.kind == PlaceKind.Hospital || p.kind == PlaceKind.Mall).ToList();
+                    break;
+                default: return map.PlacesOf(VenueKind(d.eventKind)).First();
+            }
+            CityPlaceInfo best = cands[0]; float bestScore = float.MaxValue;
+            foreach (var c in cands)
+            {
+                float score = Mathf.Abs(Flat(c.curbPoint, depot.curbPoint) - targetDist) + (float)rng.NextDouble() * 250f;
+                if (score < bestScore) { bestScore = score; best = c; }
+            }
+            return best;
+        }
+
+        /// <summary>
+        /// Duraklar başlangıç → varış koridoruna yayılır (hepsi başa yığılıp sonra uzun boş yol kalmasın),
+        /// sonra en kısa sırayla dizilir.
+        /// </summary>
+        static List<CityPlaceInfo> ChooseStops(List<CityPlaceInfo> homes, Vector3 start, Vector3 end, int count, float spread, Random rng)
         {
             var result = new List<CityPlaceInfo>();
             var used = new HashSet<string>();
-            var cur = start;
-            for (int k = 0; k < count; k++)
+            var axis = end - start; axis.y = 0;
+            float D = axis.magnitude;
+            var fwd = D > 1f ? axis / D : Vector3.forward;
+            var side = new Vector3(fwd.z, 0, -fwd.x);
+            float width = Mathf.Clamp(0.3f * D, 70f, 300f) * spread;
+            float minSep = Mathf.Clamp(D / (count + 1) * 0.5f, 40f, 120f);
+            for (int k = 1; k <= count; k++)
             {
-                int remaining = count - k; // bu dahil
+                float f = k / (float)(count + 1);
+                var anchor = Vector3.Lerp(start, end, f) + side * ((float)(rng.NextDouble() * 2 - 1) * width * Mathf.Sin(Mathf.PI * f));
                 float bestScore = float.MaxValue; int best = -1;
                 for (int i = 0; i < homes.Count; i++)
                 {
                     var h = homes[i];
                     if (used.Contains(h.name)) continue;
-                    if (result.Any(r => Flat(r.curbPoint, h.curbPoint) < 40f)) continue;
                     if (Flat(h.curbPoint, end) < 60f || Flat(h.curbPoint, start) < 40f) continue;
-                    float dCur = Flat(cur, h.curbPoint);
-                    float dEnd = Flat(h.curbPoint, end);
-                    float wantEnd = (remaining - 1) * spacing * 0.85f + spacing * 0.6f;
-                    float score = Mathf.Abs(dCur - spacing) + 0.6f * Mathf.Abs(dEnd - wantEnd) + (float)rng.NextDouble() * spacing * 0.35f;
+                    float sep = result.Count == 0 ? float.MaxValue : result.Min(r => Flat(r.curbPoint, h.curbPoint));
+                    if (sep < 40f) continue;
+                    float score = Flat(h.curbPoint, anchor) + (sep < minSep ? (minSep - sep) * 3f : 0f);
                     if (score < bestScore) { bestScore = score; best = i; }
                 }
                 if (best < 0) break;
-                result.Add(homes[best]); used.Add(homes[best].name); cur = homes[best].curbPoint;
+                result.Add(homes[best]); used.Add(homes[best].name);
+            }
+            // sıra: önce koridor ekseni boyunca, sonra 2-opt ile toplam mesafe kısaltılır (uçlar sabit)
+            result.Sort((a, b) => Vector3.Dot(a.curbPoint - start, fwd).CompareTo(Vector3.Dot(b.curbPoint - start, fwd)));
+            float Tour(List<CityPlaceInfo> r)
+            {
+                float s = Flat(start, r[0].curbPoint) + Flat(r[r.Count - 1].curbPoint, end);
+                for (int i = 1; i < r.Count; i++) s += Flat(r[i - 1].curbPoint, r[i].curbPoint);
+                return s;
+            }
+            if (result.Count > 2)
+            {
+                bool improved = true;
+                while (improved)
+                {
+                    improved = false;
+                    for (int i = 0; i < result.Count - 1; i++)
+                        for (int j = i + 1; j < result.Count; j++)
+                        {
+                            var cand = new List<CityPlaceInfo>(result);
+                            cand.Reverse(i, j - i + 1);
+                            if (Tour(cand) < Tour(result) - 0.5f) { result = cand; improved = true; }
+                        }
+                }
             }
             return result;
         }
@@ -248,9 +289,16 @@ namespace ServisMap.EditorTools
             while (types.Count < count) types.Add(Weighted(unlocked, d, L, rng));
 
             int guard = 0;
-            foreach (var type in types)
+            // 1. tur normal aralıkla; yerleşemeyenler 2. turda daha sık aralıkla (durak/kavşak kuralları aynı)
+            var pending = new List<ObstacleType>(types);
+            for (int pass = 0; pass < 2 && pending.Count > 0; pass++)
             {
-                for (int attempt = 0; attempt < 400 && guard < 20000; attempt++, guard++)
+            float spacingRule = pass == 0 ? ObstacleSpacing : 10f;
+            var failed = new List<ObstacleType>();
+            foreach (var type in pending)
+            {
+                bool placed = false;
+                for (int attempt = 0; attempt < 600 && guard < 40000; attempt++, guard++)
                 {
                     float s = (float)rng.NextDouble() * total;
                     int i = cum.FindIndex(c => c >= s); if (i <= 0) i = 1;
@@ -262,7 +310,7 @@ namespace ServisMap.EditorTools
 
                     if (keepOut.Any(k => Flat(k, pos) < StopClearance)) continue;
                     if (map.nodes.Any(n => Flat(n.position, pos) < NodeClearance)) continue;
-                    if (d.obstacles.Any(o => Flat(o.position, pos) < ObstacleSpacing)) continue;
+                    if (d.obstacles.Any(o => Flat(o.position, pos) < spacingRule + Mathf.Max(o.size.y, 0f) * 0.5f)) continue;
                     int e = map.NearestEdge(pos, out _, out float dist);
                     if (e < 0 || dist > 1f) continue;
                     var cls = map.edges[e].roadClass;
@@ -289,8 +337,12 @@ namespace ServisMap.EditorTools
                     if (map.nodes.Any(n => Flat(n.position, p0) < NodeClearance || Flat(n.position, p1) < NodeClearance)) continue;
 
                     d.obstacles.Add(new ObstacleInfo { type = type, position = pos + right * lateral, yaw = Mathf.Atan2(dir.x, dir.z) * Mathf.Rad2Deg, size = size });
+                    placed = true;
                     break;
                 }
+                if (!placed) failed.Add(type);
+            }
+            pending = failed;
             }
             // rota sırasına göre sırala (oyuncu karşılaşma sırası)
             d.obstacles.Sort((a, b) => ArcPos(path, cum, a.position).CompareTo(ArcPos(path, cum, b.position)));
@@ -432,6 +484,76 @@ namespace ServisMap.EditorTools
         }
 
         static float Flat(Vector3 a, Vector3 b) => new Vector2(a.x - b.x, a.z - b.z).magnitude;
+
+        // ------------------------------------------------------------------ doğrulama
+        [MenuItem("ServisMap/Validate Levels", priority = 3)]
+        public static void ValidateMenu()
+        {
+            string r = Validate(out int problems);
+            Debug.Log(r);
+            EditorUtility.DisplayDialog("ServisMap", problems == 0 ? "100 level de kurallara uygun." : problems + " sorun bulundu, Console'a bakın.", "Tamam");
+        }
+
+        /// <summary>
+        /// Tüm levelleri kontrol eder: süre ≤ 10 dk, her durağa doğru yönden (sağ şeritten) yanaşma,
+        /// duraklar arası tekrar yok, rota kopuk değil, tek bir boş bacak rotanın yarısını geçmiyor.
+        /// </summary>
+        public static string Validate(out int problems)
+        {
+            var sb = new System.Text.StringBuilder();
+            problems = 0;
+            float worstLeg = 0; int worstLegL = 0; float maxTime = 0;
+            for (int L = 1; L <= LevelCount; L++)
+            {
+                var d = AssetDatabase.LoadAssetAtPath<LevelData>($"{Folder}/Level_{L:000}.asset");
+                if (d == null) { sb.AppendLine($"L{L}: asset yok"); problems++; continue; }
+                var p = d.routePath;
+                if (p.Count < 2) { sb.AppendLine($"L{L}: rota boş"); problems++; continue; }
+                if (d.timeLimitSeconds > MaxLevelSeconds) { sb.AppendLine($"L{L}: süre {d.timeLimitSeconds}"); problems++; }
+                maxTime = Mathf.Max(maxTime, d.timeLimitSeconds);
+                if (d.stops.Select(s => s.label).Distinct().Count() != d.stops.Count) { sb.AppendLine($"L{L}: tekrar eden durak"); problems++; }
+
+                var cum = new List<float> { 0 };
+                for (int i = 1; i < p.Count; i++) cum.Add(cum[i - 1] + Vector3.Distance(p[i - 1], p[i]));
+                // durakları rota üzerinde sırayla bul
+                var marks = new List<float> { 0 };
+                int from = 0;
+                var targets = d.stops.Select(s => (s.position, s.yaw, s.label)).ToList();
+                targets.Add((d.destination.position, d.destination.yaw, d.destination.label));
+                foreach (var (pos, yaw, label) in targets)
+                {
+                    int bi = -1; float bd = float.MaxValue;
+                    for (int i = Mathf.Max(1, from); i < p.Count; i++)
+                    {
+                        float dd = Flat(p[i], pos);
+                        if (dd < bd - 0.01f) { bd = dd; bi = i; }
+                        if (bd < 2.5f && dd > 30f) break; // ilk geçişte yakala
+                    }
+                    if (bi < 0 || bd > 6f) { sb.AppendLine($"L{L}: '{label}' rotada değil ({bd:F1} m)"); problems++; continue; }
+                    var dir = p[bi] - p[bi - 1];
+                    var f = Quaternion.Euler(0, yaw, 0) * Vector3.forward;
+                    if (dir.x * f.x + dir.z * f.z < 0) { sb.AppendLine($"L{L}: '{label}' ters yönden yanaşılıyor"); problems++; }
+                    marks.Add(cum[bi]); from = bi + 1;
+                }
+                float total = cum[cum.Count - 1], maxLeg = 0;
+                for (int i = 1; i < marks.Count; i++) maxLeg = Mathf.Max(maxLeg, marks[i] - marks[i - 1]);
+                float share = maxLeg / Mathf.Max(1f, total);
+                if (share > worstLeg) { worstLeg = share; worstLegL = L; }
+                if (share > 0.5f && d.stops.Count >= 3) { sb.AppendLine($"L{L}: en uzun bacak rotanın %{share * 100:F0}'i"); problems++; }
+            }
+            sb.Insert(0, $"[ServisMap] Level doğrulama: {problems} sorun. En uzun süre {maxTime:F0} sn, en uzun tek bacak %{worstLeg * 100:F0} (L{worstLegL}).\n");
+            return sb.ToString();
+        }
+
+        /// <summary>Komut satırı: -executeMethod ServisMap.EditorTools.LevelGenerator.GenerateAndValidateBatch</summary>
+        public static void GenerateAndValidateBatch()
+        {
+            Generate();
+            string r = Validate(out int problems);
+            System.IO.File.WriteAllText("Temp/level_validation.txt", r);
+            Debug.Log(r);
+            EditorApplication.Exit(problems == 0 ? 0 : 1);
+        }
 
         static void EnsureVisuals()
         {

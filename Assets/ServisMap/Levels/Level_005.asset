@@ -14,7 +14,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::ServisMap.Levels.LevelData
   levelNumber: 5
   displayName: "Level 5 \u2014 Okul Servisi (Gidi\u015F)"
-  description: "Otob\xFCs Garaj\u0131 \xE7\u0131k\u0131\u015Fl\u0131. 2 duraktan toplam 4 \xF6\u011Frenci al ve Okul 4 \xF6n\xFCne b\u0131rak. S\xFCre: 3:05. Engel: 2. Trafik: Low, hava: Clear, saat: Morning."
+  description: "Otob\xFCs Garaj\u0131 \xE7\u0131k\u0131\u015Fl\u0131. 2 duraktan toplam 4 \xF6\u011Frenci al ve Okul 4 \xF6n\xFCne b\u0131rak. S\xFCre: 4:50. Engel: 2. Trafik: Low, hava: Clear, saat: Morning."
   mode: 0
   direction: 0
   eventKind: 0
@@ -23,15 +23,15 @@ MonoBehaviour:
     position: {x: 398.75, y: -0.00000004521913, z: -538.75}
     yaw: -180
   stops:
-  - label: "Durak 347 (G\xFCneydo\u011Fu Evleri)"
-    position: {x: 419.60248, y: -0.00000004521913, z: -398.75}
-    yaw: -90
+  - label: "Durak 289 (G\xFCneydo\u011Fu Evleri)"
+    position: {x: 318.75, y: -0.00000004521913, z: -278.01236}
+    yaw: -180
     passengers: 2
     radius: 4.5
     dwellSeconds: 5
-  - label: "Durak 352 (G\xFCneydo\u011Fu Evleri)"
-    position: {x: 401.25, y: -0.00000004521913, z: -272.38666}
-    yaw: -0
+  - label: "Durak 360 (G\xFCneydo\u011Fu Evleri)"
+    position: {x: 441.25, y: -0.00000004521913, z: -124.99754}
+    yaw: -180
     passengers: 2
     radius: 4.5
     dwellSeconds: 5
@@ -39,24 +39,31 @@ MonoBehaviour:
     label: Okul 4
     position: {x: 538.75, y: -0.00000004521913, z: 81.25}
     yaw: -90
-  timeLimitSeconds: 185
-  idealDriveSeconds: 98.69827
+  timeLimitSeconds: 290
+  idealDriveSeconds: 160.7619
   timeSlackFactor: 1.7249495
-  routeLengthMeters: 919.20496
+  routeLengthMeters: 1365
   routePath:
   - {x: 400, y: -0.00000004521913, z: -538.75}
+  - {x: 400, y: -0.00000004521913, z: -541.25}
   - {x: 400, y: -0.00000004521913, z: -480}
   - {x: 400, y: -0.00000004521913, z: -438.75}
   - {x: 400, y: -0.00000004521913, z: -400}
-  - {x: 419.60248, y: -0.00000004521913, z: -400}
-  - {x: 400, y: -0.00000004521913, z: -400}
   - {x: 400, y: -0.00000004521913, z: -358.75}
   - {x: 400, y: -0.00000004521913, z: -320}
-  - {x: 400, y: -0.00000004521913, z: -272.38666}
+  - {x: 320, y: -0.00000004521913, z: -320}
+  - {x: 320, y: -0.00000004521913, z: -240}
+  - {x: 320, y: -0.00000004521913, z: -278.01236}
+  - {x: 320, y: -0.00000004521913, z: -320}
+  - {x: 400, y: -0.00000004521913, z: -320}
   - {x: 400, y: -0.00000004521913, z: -240}
-  - {x: 441.25, y: -0.00000004521913, z: -240}
-  - {x: 480, y: -0.00000004521913, z: -240}
-  - {x: 600, y: -0.00000004521913, z: -240}
+  - {x: 400, y: -0.00000004521913, z: -160}
+  - {x: 400, y: -0.00000004521913, z: -118.75}
+  - {x: 400, y: -0.00000004521913, z: -80}
+  - {x: 441.25, y: -0.00000004521913, z: -80}
+  - {x: 441.25, y: -0.00000004521913, z: -124.99754}
+  - {x: 441.25, y: -0.00000004521913, z: -160}
+  - {x: 480, y: -0.00000004521913, z: -160}
   - {x: 600, y: -0.00000004521913, z: -160}
   - {x: 600, y: -0.00000004521913, z: -80}
   - {x: 600, y: -0.00000004521913, z: 0}
@@ -64,12 +71,12 @@ MonoBehaviour:
   - {x: 538.75, y: -0.00000004521913, z: 80}
   obstacles:
   - type: 1
-    position: {x: 400, y: -0.00000004521913, z: -380.59048}
-    yaw: 0
+    position: {x: 368.02982, y: -0.00000004521913, z: -320}
+    yaw: -90
     size: {x: 5, y: 0.9}
   - type: 0
-    position: {x: 532.46387, y: -0.00000004521913, z: -241.25946}
-    yaw: 90
+    position: {x: 603.3879, y: -0.00000004521913, z: -29.256716}
+    yaw: 0
     size: {x: 1.4, y: 1.4}
   traffic: 0
   weather: 0

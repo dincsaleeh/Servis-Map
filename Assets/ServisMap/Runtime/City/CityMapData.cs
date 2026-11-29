@@ -166,6 +166,14 @@ namespace ServisMap.City
         /// oturtulur. Dönen liste yol merkez çizgisi üzerindeki noktalardır (ilk/son = oturtulmuş noktalar).
         /// </summary>
         public List<Vector3> FindPath(Vector3 from, Vector3 to, out float lengthMeters, out float driveSeconds, out int nodesPassed)
+            => FindPath(from, null, to, null, out lengthMeters, out driveSeconds, out nodesPassed);
+
+        /// <summary>
+        /// Yönlü en hızlı yol: fromYaw verilirse araç o yöne bakarak yola çıkar, toYaw verilirse hedefe o yönde
+        /// varır (sağdan trafik → durak/kapı önüne doğru şeritten yanaşma). Gerekirse blok etrafından dolaşır
+        /// ya da kavşakta U dönüşü yapar.
+        /// </summary>
+        public List<Vector3> FindPath(Vector3 from, float? fromYaw, Vector3 to, float? toYaw, out float lengthMeters, out float driveSeconds, out int nodesPassed)
         {
             int ea = NearestEdge(from, out float ta, out _);
             int eb = NearestEdge(to, out float tb, out _);
@@ -173,8 +181,14 @@ namespace ServisMap.City
             var result = new List<Vector3>();
             if (ea < 0 || eb < 0) return result;
 
+            // yön → kenar boyunca ileri (a→b) mi geri mi?
+            int startDir = fromYaw.HasValue ? (AlongEdge(ea, ta, fromYaw.Value) ? 1 : -1) : 0;
+            int endDir = toYaw.HasValue ? (AlongEdge(eb, tb, toYaw.Value) ? 1 : -1) : 0;
+
             Vector3 pa = PointOnEdge(ea, ta), pb = PointOnEdge(eb, tb);
-            if (ea == eb)
+            int moveDir = tb >= ta ? 1 : -1;
+            bool directOk = ea == eb && (startDir == 0 || startDir == moveDir) && (endDir == 0 || endDir == moveDir);
+            if (directOk)
             {
                 result.AddRange(SubEdge(ea, ta, tb));
                 lengthMeters = Mathf.Abs(tb - ta) * edges[ea].length;
@@ -195,10 +209,10 @@ namespace ServisMap.City
             }
             var eA = edges[ea]; var eB = edges[eb];
             float vA = ReferenceSpeed(eA.roadClass), vB = ReferenceSpeed(eB.roadClass);
-            adj[S].Add((eA.a, ea, false, ta * eA.length / vA));
-            adj[S].Add((eA.b, ea, true, (1 - ta) * eA.length / vA));
-            adj[eB.a].Add((T, eb, true, tb * eB.length / vB));
-            adj[eB.b].Add((T, eb, false, (1 - tb) * eB.length / vB));
+            if (startDir <= 0) adj[S].Add((eA.a, ea, false, ta * eA.length / vA));
+            if (startDir >= 0) adj[S].Add((eA.b, ea, true, (1 - ta) * eA.length / vA));
+            if (endDir >= 0) adj[eB.a].Add((T, eb, true, tb * eB.length / vB));
+            if (endDir <= 0) adj[eB.b].Add((T, eb, false, (1 - tb) * eB.length / vB));
 
             const float nodePenalty = 1.5f; // kavşak başına yavaşlama payı (sn)
             var dist = new float[n + 2]; var prev = new int[n + 2]; var prevEdge = new int[n + 2];
@@ -237,6 +251,14 @@ namespace ServisMap.City
             }
             for (int i = 1; i < result.Count; i++) lengthMeters += Vector3.Distance(result[i - 1], result[i]);
             return result;
+        }
+
+        /// <summary>yaw yönü, kenarın t noktasındaki a→b yönüyle aynı tarafa mı bakıyor?</summary>
+        public bool AlongEdge(int e, float t, float yaw)
+        {
+            var tan = PointOnEdge(e, Mathf.Min(1f, t + 0.02f)) - PointOnEdge(e, Mathf.Max(0f, t - 0.02f));
+            var f = Quaternion.Euler(0, yaw, 0) * Vector3.forward;
+            return tan.x * f.x + tan.z * f.z >= 0f;
         }
 
         List<Vector3> SubEdge(int e, float t0, float t1)

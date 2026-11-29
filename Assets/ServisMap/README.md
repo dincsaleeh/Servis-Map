@@ -9,6 +9,7 @@ giriş ve HUD kodu yoktur; bu sistemler aşağıdaki veri ve bileşenlere bağla
 |---|---|
 | `ServisMap/Build City` | Şehri asset paketlerinden kurar → `Scenes/City.unity`, `Data/CityMap.asset` (sabit seed, her seferinde birebir aynı) |
 | `ServisMap/Generate Levels` | 100 level üretir → `Levels/Level_001..100.asset`, `Levels/LevelCatalog.asset`, `Levels/LevelSummary.csv` |
+| `ServisMap/Validate Levels` | 100 levelin kurallara uyduğunu kontrol eder, sorunları Console'a yazar |
 | `ServisMap/Level Preview` | City sahnesinde seçili levelin rotasını, duraklarını, engellerini Gizmo ile çizer (Inspector'da Önceki/Sonraki) |
 | `ServisMap/Capture Screenshots` | Proje kökündeki `Screenshots/` klasörüne önizleme görüntüleri alır |
 | `ServisMap/Mobile/Limit Textures (Android+iOS 1024)` | Mobil build'de doku boyutunu 1024 ile sınırlar (bir kez çalıştırılır) |
@@ -80,13 +81,22 @@ Gidişte yolcular duraklarda **biner**, dönüşte **iner**. Tüm konumlar City.
 
 ### Zorluk eğrisi (t = (L−1)/99)
 
-- Durak sayısı 2 → 12; duraklar arası hedef mesafe ~120 m → ~300 m
-- **Hiçbir level 10 dakikayı geçmez** (`MaxLevelSeconds = 600`): süre aşılırsa duraklar daha yakın seçilerek
-  yeniden denenir. Süreler yaklaşık 3–5 dk'dan (ilk levellar) 8–10 dk'ya (son levellar) çıkar.
+- Durak sayısı 2 → 12. Hedef yer (okul / iş yeri / etkinlik mekânı) garajdan kuş uçuşu ~300 m → ~1100 m
+  uzaklıkta seçilir. Personel servisinin hedefi personelin **iş yeridir** (Fabrika, İş Merkezi Plaza, Hastane, AVM);
+  yolcular duraklardan alınıp oraya bırakılır.
+- Duraklar başlangıç → varış koridoruna **yayılır** (hepsi başa yığılıp ardından uzun boş yol kalmaz; tek bir
+  bacak rotanın en fazla yarısı) ve en kısa sırayla dizilir. Kavşağa 12 m'den yakın duraklar kullanılmaz.
+- Rota **yönlüdür** (sağdan trafik): otobüs her durağa direğin olduğu taraftan, yani sağ şeritten yanaşır;
+  gerekirse bloğu dolaşır. Garajdan ve hedef kapısından da baktığı yönde çıkar.
+- **Hiçbir level 10 dakikayı geçmez** (`MaxLevelSeconds = 600`): süre aşılırsa daha yakın hedef ve daha dar
+  güzergâhla yeniden denenir. Süreler yaklaşık 2–5 dk'dan (ilk levellar) 8–10 dk'ya (son levellar) çıkar.
+- `ServisMap/Validate Levels` menüsü bu kuralları 100 levelde kontrol eder (süre, durak yönü, tekrar eden durak,
+  boş bacak). Komut satırı: `-executeMethod ServisMap.EditorTools.LevelGenerator.GenerateAndValidateBatch`.
 - Süre payı 1.75x → 1.13x; yağmur, gece ve trafik ideal süreye küçük pay ekler (adil olsun diye)
 - Engel sayısı 1 → 20. Türlerin açıldığı level: çukur 1, tümsek 4, barikat 8, kasis 12, yol çalışması 18,
   kaygan zemin 30 (yeni açılan tür o levelde mutlaka çıkar)
-- Engeller durak/başlangıç/varıştan ≥ 25 m, kavşak merkezlerinden ≥ 18 m, birbirinden ≥ 20 m uzakta; virajlarda yok.
+- Engeller durak/başlangıç/varıştan ≥ 25 m, kavşak merkezlerinden ≥ 18 m, birbirinden ≥ 20 m uzakta (yer kalmazsa
+  10 m); virajlarda yok. Durakları sık, kısa rotalı birkaç levelde (ör. L90) engel sayısı hedefin biraz altında kalır.
   Barikat ve yol çalışması ara sokaklarda yok (yolu tamamen kapatmasın diye).
 - 25. levelde ilk yağmur, sonra olasılık artar (55+ sağanak). Personel dönüşleri 35'ten, maç/düğün 31'den sonra gece.
 

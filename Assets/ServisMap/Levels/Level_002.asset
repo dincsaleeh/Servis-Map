@@ -14,7 +14,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::ServisMap.Levels.LevelData
   levelNumber: 2
   displayName: "Level 2 \u2014 Personel Servisi (Gidi\u015F)"
-  description: "Otob\xFCs Garaj\u0131 \xE7\u0131k\u0131\u015Fl\u0131. 2 duraktan toplam 4 personel al ve \u0130\u015F Merkezi Plaza \xF6n\xFCne b\u0131rak. S\xFCre: 3:55. Engel: 1. Trafik: Low, hava: Clear, saat: Morning."
+  description: "Otob\xFCs Garaj\u0131 \xE7\u0131k\u0131\u015Fl\u0131. 2 duraktan toplam 5 personel al ve Hastane \xF6n\xFCne b\u0131rak. S\xFCre: 2:30. Engel: 1. Trafik: Low, hava: Clear, saat: Morning."
   mode: 1
   direction: 0
   eventKind: 0
@@ -23,54 +23,46 @@ MonoBehaviour:
     position: {x: 398.75, y: -0.00000004521913, z: -538.75}
     yaw: -180
   stops:
-  - label: "Durak 316 (G\xFCneydo\u011Fu Evleri)"
-    position: {x: 363.0531, y: -0.00000004521913, z: -398.75}
+  - label: "Durak 346 (G\xFCneydo\u011Fu Evleri)"
+    position: {x: 401.25, y: -0.00000004521913, z: -420.3156}
+    yaw: -0
+    passengers: 3
+    radius: 4.5
+    dwellSeconds: 6
+  - label: "Durak 354 (G\xFCneydo\u011Fu Evleri)"
+    position: {x: 456.84354, y: -0.00000004521913, z: -318.75}
     yaw: -90
     passengers: 2
     radius: 4.5
     dwellSeconds: 5
-  - label: "Durak 289 (G\xFCneydo\u011Fu Evleri)"
-    position: {x: 318.75, y: -0.00000004521913, z: -278.01236}
-    yaw: -180
-    passengers: 2
-    radius: 4.5
-    dwellSeconds: 5
   destination:
-    label: "\u0130\u015F Merkezi Plaza"
-    position: {x: 78.75, y: -0.00000004521913, z: 200}
-    yaw: -180
-  timeLimitSeconds: 235
-  idealDriveSeconds: 128.83653
+    label: Hastane
+    position: {x: 538.75, y: -0.00000004521913, z: -238.75}
+    yaw: -90
+  timeLimitSeconds: 150
+  idealDriveSeconds: 77.19444
   timeSlackFactor: 1.7437373
-  routeLengthMeters: 1058.75
+  routeLengthMeters: 642.5
   routePath:
   - {x: 400, y: -0.00000004521913, z: -538.75}
+  - {x: 400, y: -0.00000004521913, z: -541.25}
   - {x: 400, y: -0.00000004521913, z: -480}
   - {x: 400, y: -0.00000004521913, z: -438.75}
+  - {x: 400, y: -0.00000004521913, z: -420.3156}
   - {x: 400, y: -0.00000004521913, z: -400}
-  - {x: 363.0531, y: -0.00000004521913, z: -400}
-  - {x: 361.25, y: -0.00000004521913, z: -400}
-  - {x: 320, y: -0.00000004521913, z: -400}
-  - {x: 320, y: -0.00000004521913, z: -358.75}
-  - {x: 320, y: -0.00000004521913, z: -320}
-  - {x: 320, y: -0.00000004521913, z: -278.01236}
-  - {x: 320, y: -0.00000004521913, z: -240}
-  - {x: 320, y: -0.00000004521913, z: -198.75}
-  - {x: 320, y: -0.00000004521913, z: -160}
-  - {x: 320, y: -0.00000004521913, z: -118.75}
-  - {x: 320, y: -0.00000004521913, z: -80}
-  - {x: 320, y: -0.00000004521913, z: -38.75}
-  - {x: 320, y: -0.00000004521913, z: 0}
-  - {x: 240, y: -0.00000004521913, z: 0}
-  - {x: 160, y: -0.00000004521913, z: 0}
-  - {x: 80, y: -0.00000004521913, z: 0}
-  - {x: 80, y: -0.00000004521913, z: 80}
-  - {x: 80, y: -0.00000004521913, z: 160}
-  - {x: 80, y: -0.00000004521913, z: 200}
+  - {x: 441.25, y: -0.00000004521913, z: -400}
+  - {x: 480, y: -0.00000004521913, z: -400}
+  - {x: 480, y: -0.00000004521913, z: -320}
+  - {x: 456.84354, y: -0.00000004521913, z: -320}
+  - {x: 441.25, y: -0.00000004521913, z: -320}
+  - {x: 480, y: -0.00000004521913, z: -320}
+  - {x: 600, y: -0.00000004521913, z: -320}
+  - {x: 600, y: -0.00000004521913, z: -240}
+  - {x: 538.75, y: -0.00000004521913, z: -240}
   obstacles:
   - type: 0
-    position: {x: 81.4816, y: -0.00000004521913, z: 22.674011}
-    yaw: 0
+    position: {x: 537.11975, y: -0.00000004521913, z: -321.22452}
+    yaw: 90
     size: {x: 1.4, y: 1.4}
   traffic: 0
   weather: 0

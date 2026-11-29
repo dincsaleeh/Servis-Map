@@ -23,45 +23,45 @@ MonoBehaviour:
     position: {x: 398.75, y: -0.00000004521913, z: -538.75}
     yaw: -180
   stops:
-  - label: "Durak 243 (G\xFCneydo\u011Fu Evleri)"
-    position: {x: 204.84818, y: -0.00000004521913, z: -478.75}
+  - label: "Durak 278 (G\xFCneydo\u011Fu Evleri)"
+    position: {x: 273.0368, y: -0.00000004521913, z: -541.25}
     yaw: -90
-    passengers: 1
+    passengers: 2
     radius: 4.5
-    dwellSeconds: 4
-  - label: "Durak 199 (G\xFCneydo\u011Fu Evleri)"
-    position: {x: 41.25, y: -0.00000004521913, z: -438.07657}
-    yaw: -180
+    dwellSeconds: 5
+  - label: "Durak 216 (G\xFCneydo\u011Fu Evleri)"
+    position: {x: 98.32957, y: -0.00000004521913, z: -478.75}
+    yaw: -90
     passengers: 2
     radius: 4.5
     dwellSeconds: 5
   - label: "Durak 168 (G\xFCneybat\u0131 Evleri)"
     position: {x: -97.25073, y: -0.00000004521913, z: -478.75}
     yaw: -90
-    passengers: 2
+    passengers: 1
     radius: 4.5
-    dwellSeconds: 5
+    dwellSeconds: 4
   destination:
     label: Okul 2
     position: {x: -321.25, y: -0.00000004521913, z: -538.75}
     yaw: -180
   timeLimitSeconds: 225
-  idealDriveSeconds: 121.22812
+  idealDriveSeconds: 121.37302
   timeSlackFactor: 1.699899
-  routeLengthMeters: 921.34686
+  routeLengthMeters: 960
   routePath:
   - {x: 400, y: -0.00000004521913, z: -538.75}
-  - {x: 400, y: -0.00000004521913, z: -480}
-  - {x: 361.25, y: -0.00000004521913, z: -480}
-  - {x: 320, y: -0.00000004521913, z: -480}
-  - {x: 281.25, y: -0.00000004521913, z: -480}
+  - {x: 400, y: -0.00000004521913, z: -541.25}
+  - {x: 400, y: -0.00000004521913, z: -600}
+  - {x: 320, y: -0.00000004521913, z: -600}
+  - {x: 320, y: -0.00000004521913, z: -541.25}
+  - {x: 273.0368, y: -0.00000004521913, z: -541.25}
+  - {x: 240, y: -0.00000004521913, z: -541.25}
   - {x: 240, y: -0.00000004521913, z: -480}
-  - {x: 204.84818, y: -0.00000004521913, z: -480}
   - {x: 160, y: -0.00000004521913, z: -480}
   - {x: 121.25, y: -0.00000004521913, z: -480}
+  - {x: 98.32957, y: -0.00000004521913, z: -480}
   - {x: 80, y: -0.00000004521913, z: -480}
-  - {x: 41.25, y: -0.00000004521913, z: -480}
-  - {x: 41.25, y: -0.00000004521913, z: -438.07657}
   - {x: 41.25, y: -0.00000004521913, z: -480}
   - {x: 0, y: -0.00000004521913, z: -480}
   - {x: -80, y: -0.00000004521913, z: -480}
@@ -74,13 +74,13 @@ MonoBehaviour:
   - {x: -320, y: -0.00000004521913, z: -538.75}
   obstacles:
   - type: 2
-    position: {x: -46.78473, y: -0.00000004521913, z: -478.75}
+    position: {x: 241.25, y: -0.00000004521913, z: -500.45975}
+    yaw: 0
+    size: {x: 2.6, y: 1}
+  - type: 0
+    position: {x: -137.46619, y: -0.00000004521913, z: -478.4924}
     yaw: -90
-    size: {x: 2.6, y: 1}
-  - type: 2
-    position: {x: -321.25, y: -0.00000004521913, z: -499.20282}
-    yaw: 180
-    size: {x: 2.6, y: 1}
+    size: {x: 1.4, y: 1.4}
   traffic: 0
   weather: 0
   timeOfDay: 0
